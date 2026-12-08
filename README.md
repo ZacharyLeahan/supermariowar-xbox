@@ -1,69 +1,206 @@
-# Super Mario War 2.0 for the original Xbox
+# Super Mario War – Xbox
 
-Remember **Super Mario War 1.7 April Fools Edition** or **1.8 Beta 1** on Xbox? This port brings the later 2.0 game back to the original console.
+This original Xbox fork tracks the upstream SDL3 game. The Xbox build uses XODK and its NXDK-derived console drivers. Xbox build instructions and the separate NXDK compatibility port are under [xbox/](xbox/BUILD.md). Runtime data comes from the upstream data submodule when you assemble a local copy.
 
-## Why upgrade from the April Fools Edition?
+![In-game screenshots](docs/gfx/screenshots.png)
 
-The jump from 1.7 to 2.0 includes both 1.8 betas. If you played the old Xbox Beta 1, the first two will be familiar.
+# Super Mario War
 
-- **Play a whole world with your friends.** Beta 1 introduced an SMB3-style overworld that links matches together. Follow paths between stages, visit bonus houses for items, and take a detour for a pipe minigame. [Upstream changelog](https://github.com/mmatyas/supermariowar/blob/c7056790ccb485b7309137251167b75fed1482e4/CHANGELOG)
-- **Change what it takes to win.** In **Greed**, hits knock coins out of your opponents and the last player with money wins. **Health** gives everyone hearts so you can survive a hit. In **Collection**, you compete to complete sets of cards. All three joined the game in Beta 1. [Upstream changelog](https://github.com/mmatyas/supermariowar/blob/c7056790ccb485b7309137251167b75fed1482e4/CHANGELOG)
-- **Try Shyguy Tag and fight bosses.** Beta 2 added **Shyguy Tag** and a boxes minigame, and brought boss battles back to worlds and tours. The ice wand also gained new targets, so you can freeze an enemy, a moving shell, or a throwable block. [Beta 2 changes](https://github.com/mmatyas/supermariowar/blob/c7056790ccb485b7309137251167b75fed1482e4/CHANGELOG#L13)
-- **Get the later 2.0 fixes and improved audio.** Upstream counts at least 200 fixes since 1.8 and improved the quality of the music and sound effects. Among the fixes, capes stay visible as players fall and loading a world preserves its tour stops. [Upstream 2.0 overview](https://github.com/mmatyas/supermariowar/tree/c7056790ccb485b7309137251167b75fed1482e4#main-changes-since-18) · [Upstream release notes](https://github.com/mmatyas/supermariowar/releases/tag/2026-05)
+![Linux status][build-linux-img] ![Windows status][build-windows-img] ![macOS status][build-macos-img] [![Discord][discord-img]][discord-link]
 
-![Original Xbox main menu with a Controller S icon under each of the four connected player slots](https://gist.githubusercontent.com/ZacharyLeahan/9f19b59192bac0b21cd025a845fb8d25/raw/a6f024b6d1dbdee4b10249a87499551f1649fdc2/main-menu.jpg)
+Super Mario War is a fan-made multiplayer Super Mario Bros. style deathmatch game in which players try to beat one another in a variety of gameplay modes. You can play on teams, design your own levels, design your own worlds, and much more!
 
-## Get it on your Xbox
+- [History](#history)
+- [About](#about)
+- [Building](#building-instructions)
+  - [Get the code](#get-the-code)
+  - [Requirements](#requirements)
+  - [Linux](#linux)
+  - [Mac OSX](#mac-osx)
+  - [Windows](#windows)
+  - [ARM / Raspberry Pi](#arm-devices)
+  - [Android](#android)
+  - [Emscripten](#emscripten)
+  - [Other devices](#other-devices)
+  - [Build configuration](#build-configuration)
+- [How to play](#how-to-play)
 
-1. **[Download the v0.3.1 Xbox builder ZIP](https://github.com/ZacharyLeahan/supermariowar-nxdk/releases/download/v0.3.1/SuperMarioWar-Xbox-Builder-v0.3.1.zip)** and extract it on your computer.
-2. **Windows 10 or 11:** Double-click **Build Super Mario War.cmd**. The first run downloads a verified native toolchain (about 489 MiB) plus the game sources and data. The script keeps the tools in `%LOCALAPPDATA%\SuperMarioWarXbox` for later builds. You can run it directly from Windows without setting up WSL or Python yourself.
 
-   **Mac:** Install [Homebrew](https://brew.sh/) if you need it, then double-click **Build Super Mario War.command**. The launcher uses Homebrew to install the build tools.
-3. When the build finishes, look on your desktop for **SuperMarioWar-Xbox**. Copy the **whole folder** to a writable games directory on your homebrew Xbox hard drive, for example `F:\Games\SuperMarioWar-Xbox\`. Keep `default.xbe` and the `data` folder together.
-4. Launch **Super Mario War** from your dashboard, or open **default.xbe** in its file manager.
+## History
 
-The ZIP contains the builder and port source. It fetches a specific revision of the game and its data on your computer. Keep the assembled Xbox folder for local play. [Source and asset notices](NOTICE.md)
+The original *Mario War* was created by *Samuele Poletto* in 2002, in which four Super Mario characters could fight on various levels by jumping on each other's head. It was written in Pascal/Assembly, and was released for DOS. Later versions also included a map editor.
 
-## How it plays
+In 2004, *Florian Hufsky*, founder of the *72dpiarmy* forum started working on an open-source rewrite, which became *Super Mario War*. This version introduced custom characters, additional gameplay modes and map mechanics, items and powerups. Custom user contents were stored on (the now defunct) `smwstuff.com` site, with thousands of maps and skins available. Due to its open-source nature, the game has been ported to pretty much every desktop and console system.
 
-Stomp your opponents, grab power-ups, and try to be the last player standing in **Classic**. Up to four players can share one Xbox, with bots to fill out a match. For a change of pace, steal the other team’s flag in **Capture the Flag** or fight over one patch of ground in **King of the Hill**. This Xbox port supports local multiplayer.
+At the end of 2009, Florian died. The development of the game slowed down and eventually stopped, with SMW 1.8 beta 2 being the last official release. While there have been several attempts for continuing or restarting the development, none of them seem to have succeeded in the long term. In addition, due to technical issues the whole `smwstuff.com` site and all of its contents has also been lost, with partial backups from the uploaders available on the forum.
 
-![A two-player Classic match on original Xbox hardware](https://gist.githubusercontent.com/ZacharyLeahan/9f19b59192bac0b21cd025a845fb8d25/raw/d4f18535c8c5cb3f88db83fa339ff7047e11c3af/classic-match.jpg)
+This is a fork I've started working on around 2014, with the initial goal of implementing network multiplayer support that would work cross-platform between different devices. I've also wanted to make a site for collecting the scattered content from the forum in one place once again. This became [`smwstuff.net`](http://smwstuff.net).
 
-## Controllers and the Exit menu
+As for the game, unfortunately it became clear very soon that the quality and structure of the original source code will make effective work impossible: most source files were in the "around 10000 lines" category, with 1000+ LOC functions being common, most of them modifying global variables, and there was even an `if-else` with a hundred branches.
 
-**Check your pads.** The portraits tell you who will play (human, bot, or empty). The small icon underneath tells you what’s plugged in. A Controller S means the pad is connected. A gray dash means the port is empty.
+Eventually I've managed to make the network multiplayer working, but it's far from perfect. With good conditions, on local networks it may work fine, but subtle bugs and lag usually makes the gameplay over the internet far from optimal. A proper implementation would likely require a redesign of several core parts of the game and another several hundred clean up/refactoring patches to make the code maintainable. And, with this kind of project of course, there's also a chance that next morning you get a cease-and-desist letter from whatever company.
 
-**Recover a match.** If a human player’s pad comes loose, the game pauses and shows which port needs it. Plug it back into that port and press **A** or **Start**. If several pads came loose, each player confirms before play resumes.
+For me, this was the point where I've stopped putting more time on this project (2016). In the long term, a complete rewrite might be faster and more effective than patching the original game for years. Either way, I hope I've left the project in a better state than it was, and that it will be of use for future developers. Have fun!
 
-**Finish a session.** Choose **Exit** on the main menu to return to the dashboard, restart the Xbox, or power it off. Each action asks for confirmation.
+Update, 2026: Looks like I've ended up working on it some more. While keeping the game alive, there also has been significant effort to modernize the codebase and try to make it maintainable. There have been some performance improvements, stability fixes, we have an SDL3 port, and the game continues to support newer operating systems. There's also [Super Cat Wars](https://gamejolt.com/games/supercatwars/627452), a complete overhaul mod with its own graphics, maps, and worlds. Give it a try!
 
-**In-game reset (IGR).** Starting with v0.3.1, hold both triggers and press **Back + Black** on the same controller to return to the dashboard immediately. This shortcut was tested on an original Xbox from the main menu and during a Classic match.
+[Old releases for Mario War and SMW can be found here.](https://github.com/mmatyas/supermariowar/releases/tag/1.8)
 
-![Xbox Exit menu showing Return to Dashboard, Restart Xbox, Power Off Xbox, and Cancel](https://gist.githubusercontent.com/ZacharyLeahan/9f19b59192bac0b21cd025a845fb8d25/raw/50b00e2a1fce0625e9a2cb776084adc615fd18b2/exit-menu.jpg)
+### Main changes since 1.8
 
-## From the April Fools Edition to 2.0
+- Experimental online mode, including an online lobby server
+- Lots and lots and lots of bugfixes (seriously, there's at least 200)
+- Added Web, ARM and (an experimental) Android ports, and improved support for Windows, Linux and OSX
+- Improved music and sound quality
+- Ported all parts of the game to SDL2, for hardware accelerated drawing and improved support for many platforms
+- Major cleanup of the source code and the build system
 
-Samuele Poletto made *Mario War* for DOS in 2002. In 2004 Florian Hufsky began the open-source rewrite that became *Super Mario War*. Xbox players got builds including **1.7 April Fools Edition** and **1.8 Beta 1**. The Xbox archive lists Beta 1 in 2008. The original project later reached **1.8 Beta 2**. [Xbox release history](https://www.gamebrew.org/wiki/Super_Mario_War_Xbox) · [Original project archive](https://github.com/bjorn/super-mario-war)
 
-mmatyas continued development, bringing bug fixes, audio improvements, and support for newer platforms to the game. This Xbox port builds from the **October 4, 2026** revision of that 2.0 code. It was the last commit before upstream switched to SDL3, making it a fit for the SDL2 library in the open-source Xbox development kit, **nxdk**. [Upstream history and changes since 1.8](https://github.com/mmatyas/supermariowar/tree/c7056790ccb485b7309137251167b75fed1482e4#history) · [SDL3 transition](https://github.com/mmatyas/supermariowar/commit/cf1f6a5fe9e13565b4db2d37ab57d06b4f7d4397) · [XboxDev/nxdk](https://github.com/XboxDev/nxdk)
+## About
 
-## Tested on Xbox
+Super Mario War is a Super Mario multiplayer game. The goal is to stomp as many other Mario's as possible to win the game. There is a range of different gameplay modes in the game, like Capture-The-Flag, King of The Hill, Deathmatch, Team Deathmatch, Tournament Mode, Collect The Coins, Race, and many more. The game also includes a level editor which lets you create your own maps from scratch, or re-create sections from your favorite Mario game, your imagination is the limit! Recently included is a world editor, which strings a bunch of levels with specified conditions to create an SMB3-like experience merged with tournament like play. The game is more importantly a tribute to Nintendo and the original fangame game Mario War by Samuele Poletto.
 
-The screenshots above come from an original Xbox. Hardware checks covered a complete Classic match with music and effects, menu audio after a power cycle and dashboard relaunches, and the Controller S indicators at Xbox resolution. The audio fix also produced the startup sound in xemu. The physical test console has 128 MB of RAM. Testing on a stock 64 MB console is still open. [Hardware test notes](port/TESTING.md) · [Build verification](VERIFICATION.md)
+The game uses artwork and sounds from Nintendo games. We hope that this noncommercial fangame qualifies as fair use work. We just wanted to create this game to show how much we adore Nintendo's characters and games.
 
-<details>
-<summary>Developer build and port details</summary>
+### Features
 
-For a manual build with nxdk’s host prerequisites installed, use a fresh workspace outside this repository:
+- Up to four players deathmatch fun
+- a whole bunch of game modes (featuring GetTheChicken, Domination, CTF, ...)
+- online and local multiplayer
+- Comes with the leveleditor - you can create your own maps...
+- ... and a lot of people did so. There are currently over 1000 maps
+- More fun than poking a monkey with a stick
+- The whole source code of the game is available, for free
+- uses SDL and is fully portable to windows, linux, mac, ...
+- CPU Players
+- will make you happy and gives you a fuzzy feeling
+
+### Supported platforms
+
+- Linux
+- Windows
+- Mac OS X
+- ARM devices (eg. Raspberry Pi)
+- XBox (?)
+- Android (experimental)
+- asm.js (experimental)
+
+
+## Building instructions
+
+### Requirements
+
+- C++20 supporting compiler
+- CMake
+- SDL 3, with SDL_image and SDL_mixer
+  - in case you still want to use SDL 2, consider building the `sdl2` branch
+- zlib
+- toml11
+- ENet (optional)
+
+If you're using package managers, you can get them like this:
+
+- Debian-based: `apt install cmake libsdl3-dev libsdl3-image-dev libsdl3-mixer-dev zlib1g-dev libtoml11-dev libenet-dev`
+- Fedora/RPM: `yum install cmake SDL3-devel SDL3_image-devel SDL3_mixer-devel zlib-devel toml11-devel enet-devel`
+- Arch: `pacman -S cmake sdl3 sdl3_image sdl3_mixer zlib toml11 enet`
+
+If a dependency is not available on your system, CMake will automatically try to download and build it.
+
+### Get the code
+
+The game assets are included as a Git submodule, so you'll likely want to do a recursive clone:
 
 ```sh
-python3 tools/prepare.py --workspace /tmp/smw-nxdk-dev
-python3 tools/build.py --workspace /tmp/smw-nxdk-dev --clean
+git clone --recursive https://github.com/mmatyas/supermariowar.git
 ```
 
-The XBE is written to `/tmp/smw-nxdk-dev/repos/modern/ports/nxdk/bin/default.xbe`. Add `--with-data` to the prepare command for a local play build, or use the desktop launcher above to assemble the Xbox folder automatically. The builder omits optional Contest worlds with filenames that FATX cannot store.
+Alternatively, you can also initialize the submodules manually:
 
-The lockfile records exact game, data, SDK and SDL revisions and the hashes of the port files and patches. Keep upstream checkouts, game assets and captures outside this repository. Run `python3 tools/audit.py` after committing changes to check reachable Git history. [Dependency lock](upstream-lock.json) · [Port notes](port/README.md) · [Notices and credits](NOTICE.md)
+```sh
+git clone https://github.com/mmatyas/supermariowar.git
+cd supermariowar
+git submodule update --init
+```
 
-</details>
+If you'd rather use the system libraries, please see the [Build configuration](#build-configuration) section for disabling this feature.
+
+### Linux
+
+Create a build directory and run CMake there to configure the project. Then simply call `make` every time you want to build. In short:
+
+```sh
+mkdir build && cd build
+cmake ..
+make -j4 # -jN = build on N threads
+./smw --datadir ../data
+```
+
+The main build targets for `make` are:
+
+- smw
+- smw-leveleditor
+- smw-worldeditor
+- smw-server
+
+If you prefer to work within an IDE (CodeBlocks, Eclipse, ...), you can also generate project files for it using CMake. You can find more information in [Build configuration](#build-configuration).
+
+To create installable packages, simply run `make package`. This will create TGZ, DEB and RPM archives.
+
+### Mac OSX
+
+You'll probably need Xcode and its command line tools; you can install SDL and CMake manually from its site, or you can get them with Homebrew: `brew install cmake sdl2 sdl2_image sdl2_mixer`. Then follow the Linux instructions to build SMW.
+
+### Windows
+
+If you're using MinGW Shell/MSYS or Cygwin, you can follow the Linux guide. You can also generate a project file with CMake for various IDEs, such as CodeBlocks, Eclipse or Visual Studio.
+
+For more details, see the wiki: [Building on Windows](https://github.com/mmatyas/supermariowar/wiki/Building-on-Windows).
+
+### ARM devices
+
+You can build SMW on ARM devices, like the Raspberry Pi, following the Linux instructions. If you know how to do it, you can also cross-compile the usual way, either by setting up a cross toolchain or emulating your device. For more details, see the wiki: [Cross compiling to ARM](https://github.com/mmatyas/supermariowar/wiki/Cross-compiling-to-ARM).
+
+The build configuration contains some default compiler flags already, but since there are many possible combinations (hard float, Thumb, NEON, ...), you might want to use custom parameters. In this case, define the CFLAGS and CXXFLAGS vars, and run CMake with the `DISABLE_DEFAULT_CFLAGS` option (see [Build configuration](#build-configuration)).
+
+### Android
+
+The Android port uses a different build system, you can find more details [here](https://github.com/mmatyas/supermariowar-android).
+
+### Emscripten
+
+SMW can be build to run in your browser using [Emscripten](https://kripken.github.io/emscripten-site/). You can find the build instructions in the [wiki](https://github.com/mmatyas/supermariowar/wiki/Building-the-Emscripten-port).
+
+### Other devices
+
+You should be able to port SMW to any device where SDL (either 1.2 or 2.0) works. Generally, this involves the following steps:
+
+- get the cross compiler toolchain of your device
+- cross-compile the SDL libs, if they are not included
+  - build SDL
+  - build SDL_image with at least PNG support
+    - requires zlib
+    - requires libpng
+  - build SDL_mixer with at least OGG support
+    - requires libogg
+    - requires libvorbis
+- create a CMake toolchain file and define your compiler and paths
+- build using the toolchain file
+
+### Build configuration
+
+You can change the build configuration by setting various CMake flags. The simplest way to do this is by running `cmake-gui ..` from the `Build` directory. You can read a short description of an element by hovering the mouse on its name too.
+
+Alternatively, you can pass these options directly to CMake as `-DFLAGNAME=VALUE` (eg. `cmake .. -DUSE_BUNDLED_SDL=ON`).
+
+*TODO: expand this section*
+
+## How to play
+
+Please see documentation in the docs/ directory.
+
+
+[build-linux-img]: https://github.com/mmatyas/supermariowar/actions/workflows/build_linux.yml/badge.svg?branch=master
+[build-windows-img]: https://github.com/mmatyas/supermariowar/actions/workflows/build_windows.yml/badge.svg?branch=master
+[build-macos-img]: https://github.com/mmatyas/supermariowar/actions/workflows/build_macos.yml/badge.svg?branch=master
+[discord-img]: https://img.shields.io/badge/Discord-7389D8?logo=discord&logoColor=white
+[discord-link]: https://discord.gg/SC4uXQB
