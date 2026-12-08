@@ -1,6 +1,12 @@
 # Super Mario War – Xbox
 
-This original Xbox fork tracks the upstream SDL3 game. The Xbox build uses XODK and its NXDK-derived console drivers. Xbox build instructions and the separate NXDK compatibility port are under [xbox/](xbox/BUILD.md). Runtime data comes from the upstream data submodule when you assemble a local copy.
+This fork follows the SDL3 game from [mmatyas/supermariowar](https://github.com/mmatyas/supermariowar). We keep the original Xbox port under `xbox/` and the changes to shared game code small so we can merge upstream updates and offer individual Xbox changes for the maintainers to review. We hope the Xbox build can eventually ship alongside the other platforms in upstream releases.
+
+## Xbox releases
+
+Get the **prebuilt Xbox executable** from [this fork's releases](https://github.com/ZacharyLeahan/supermariowar-xbox/releases/latest). Each Xbox bundle includes setup instructions and the test status for that executable. Setup fetches the matching upstream game data locally. Copy the assembled folder to your Xbox HDD and launch `default.xbe`.
+
+The first SDL3 release reached a playable Classic match in 64 MB xemu, including controller navigation from the title screen into the match. **Physical Xbox verification is pending for this build.** The current port uses XODK with NXDK-derived drivers. The earlier SDL2 port remains available as a separate NXDK compatibility build. [Xbox build and controller details](xbox/BUILD.md)
 
 [Upstream gameplay screenshots](https://github.com/mmatyas/supermariowar/blob/master/docs/gfx/screenshots.png)
 
@@ -81,7 +87,7 @@ The game uses artwork and sounds from Nintendo games. We hope that this noncomme
 - Windows
 - Mac OS X
 - ARM devices (eg. Raspberry Pi)
-- XBox (?)
+- Original Xbox ([fork releases and test status](https://github.com/ZacharyLeahan/supermariowar-xbox/releases/latest))
 - Android (experimental)
 - asm.js (experimental)
 
