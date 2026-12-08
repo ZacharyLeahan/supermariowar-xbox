@@ -2,6 +2,7 @@
 """Check the published tree and Xbox history added to the upstream fork."""
 import json,pathlib,re,subprocess,sys
 root=pathlib.Path(__file__).resolve().parent.parent
+root = pathlib.Path(subprocess.check_output(["git", "-C", str(root), "rev-parse", "--show-toplevel"], text=True).strip())
 def git(*args):return subprocess.check_output(['git','-C',str(root),*args])
 blocked={'.png','.jpg','.jpeg','.gif','.bmp','.ico','.icns','.xpm','.svg','.webp','.tga','.pcx','.wav','.ogg','.mp3','.flac','.mid','.midi','.mp4','.mov','.avi','.zip','.7z','.rar','.tar','.gz','.bz2','.xz','.xbe','.exe','.dll','.obj','.o','.a','.lib','.pdf','.ttf','.otf','.map','.world','.tour'}
 # Only upstream ancestry inherited when the fork was created is exempt.
@@ -24,7 +25,10 @@ for entry in entries:
  if pathlib.PurePosixPath(name).suffix.lower() in blocked:errors.append(name+': media/archive/build extension')
  if b'\0' in b:errors.append(name+': binary NUL')
  try:b.decode('utf-8')
- except UnicodeDecodeError:errors.append(name+': non-UTF8')
+ except UnicodeDecodeError:
+  # Upstream's original developer notes use a legacy text encoding.
+  if (name, oid) != ('docs/development/TODO-0', '737ba2db6bcce2dd7ed2b453a45d46e7fbd41467'):
+   errors.append(name+': non-UTF8')
  signature=rb'(data:(?:image|audio|video)/|GIT binary' rb' patch|iVBORw0K' rb'Ggo|/9j/4A' rb'AQ|/\* XPM \*/)'
  if re.search(signature,b):errors.append(name+': embedded media marker')
  if name.endswith('.patch'):

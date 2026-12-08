@@ -70,6 +70,6 @@ if not a.skip_dependencies:
  if rev!=lock['sdl2_revision']:raise SystemExit('Unexpected SDL2 revision')
  patch=patch_file('sdl2-audio-close.patch');git(sdl,'apply','--check',patch);git(sdl,'apply',patch)
 elif a.with_data:p.error('--with-data requires dependency initialization')
-record={'recipe_revision':subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip() if (root/'.git').exists() else 'uncommitted recipe','upstream_revision':lock['upstream']['revision'],'source_port_revision':lock['port_source_revision'],'dependencies_initialized':not a.skip_dependencies,'external_assets_requested':a.with_data,'compiled':False,'hardware_tested':False}
+record={'recipe_revision':subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip() if ((root/'.git').exists() or (root.parent/'.git').exists()) else 'uncommitted recipe','upstream_revision':lock['upstream']['revision'],'source_port_revision':lock['port_source_revision'],'dependencies_initialized':not a.skip_dependencies,'external_assets_requested':a.with_data,'compiled':False,'hardware_tested':False}
 (w/'PREPARED.json').write_text(json.dumps(record,indent=2)+'\n')
 print('Prepared:',w,'; external assets requested:',a.with_data,'; not compiled or hardware tested')
