@@ -372,6 +372,10 @@ void main_game()
     xbox::setControllerDefaults();
 #endif
     game_values.ReadConfig();
+#ifdef XODK
+    // Resolve unclaimed pads after loading saved device GUIDs and bindings.
+    xbox::bindConnectedControllers();
+#endif
 
     //Assign the powerup weights to the selected preset
     for (short iPowerup = 0; iPowerup < NUM_POWERUPS; iPowerup++) {

@@ -7,6 +7,15 @@
 extern CGameValues game_values;
 
 namespace xbox {
+namespace {
+    constexpr SDL_Keycode play[] = {JOY_HAT_LEFT, JOY_HAT_RIGHT, JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_SOUTH,
+        JOY_HAT_DOWN, JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_WEST, JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_NORTH,
+        JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_START, JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_EAST};
+    constexpr SDL_Keycode menu[] = {JOY_HAT_UP, JOY_HAT_DOWN, JOY_HAT_LEFT, JOY_HAT_RIGHT,
+        JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_SOUTH, JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_EAST,
+        JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_WEST, JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_NORTH};
+}
+
 void checkResetChord(const SDL_Event& event)
 {
     SDL_JoystickID id;
@@ -43,20 +52,29 @@ void attachController(SDL_JoystickID id)
 
 void setControllerDefaults()
 {
-    constexpr SDL_Keycode play[] = {JOY_HAT_LEFT, JOY_HAT_RIGHT, JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_SOUTH,
-        JOY_HAT_DOWN, JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_WEST, JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_NORTH,
-        JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_START, JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_EAST};
-    constexpr SDL_Keycode menu[] = {JOY_HAT_UP, JOY_HAT_DOWN, JOY_HAT_LEFT, JOY_HAT_RIGHT,
-        JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_SOUTH, JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_EAST,
-        JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_WEST, JOY_BUTTON_START + SDL_GAMEPAD_BUTTON_NORTH};
     const auto& devices = JoystickManager::instance().openedDevices();
     for (int slot = 0; slot < MAX_PLAYERS; ++slot) {
         auto& bindings = game_values.inputConfiguration[slot][1];
         std::copy_n(play, NUM_KEYS, bindings.inputGameControls[0].keys);
         std::copy_n(menu, NUM_KEYS, bindings.inputGameControls[1].keys);
-        game_values.playercontrol[slot] = slot == 0 || slot < static_cast<int>(devices.size()) ? 1 : slot == 1 ? 2 : 0;
+        const bool human = slot == 0 || slot < static_cast<int>(devices.size());
+        game_values.playercontrol[slot] = human ? 1 : (slot == 1 ? 2 : 0);
     }
-    for (const auto& [id, joystick] : devices)
+}
+
+void bindConnectedControllers()
+{
+    // An empty saved binding group maps every action to the same axis.
+    // Restore an unusable group without disturbing the player's other bindings.
+    for (auto& player : game_values.inputConfiguration) {
+        auto& pad = player[1];
+        for (unsigned group = 0; group < 2; ++group) {
+            auto& keys = pad.inputGameControls[group].keys;
+            if (std::all_of(std::begin(keys), std::end(keys), [](auto key) { return key == 0; }))
+                std::copy_n(group == 0 ? play : menu, NUM_KEYS, keys);
+        }
+    }
+    for (const auto& [id, joystick] : JoystickManager::instance().openedDevices())
         attachController(id);
 }
 }

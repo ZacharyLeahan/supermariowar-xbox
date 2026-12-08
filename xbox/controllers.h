@@ -5,5 +5,6 @@
 namespace xbox {
 void checkResetChord(const SDL_Event& event);
 void setControllerDefaults();
+void bindConnectedControllers();
 void attachController(SDL_JoystickID id);
 }
