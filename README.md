@@ -2,7 +2,7 @@
 
 This original Xbox fork tracks the upstream SDL3 game. The Xbox build uses XODK and its NXDK-derived console drivers. Xbox build instructions and the separate NXDK compatibility port are under [xbox/](xbox/BUILD.md). Runtime data comes from the upstream data submodule when you assemble a local copy.
 
-![In-game screenshots](docs/gfx/screenshots.png)
+[Upstream gameplay screenshots](https://github.com/mmatyas/supermariowar/blob/master/docs/gfx/screenshots.png)
 
 # Super Mario War
 

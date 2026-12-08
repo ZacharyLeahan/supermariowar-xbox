@@ -31,6 +31,7 @@ jobs:
         run: cmake --build build --verbose
 
       - name: Package
+        if: github.repository == 'mmatyas/supermariowar'
         run: |
           cmake --install build --prefix supermariowar --strip
           rm -rf supermariowar/include supermariowar/lib
@@ -40,6 +41,7 @@ jobs:
           zip -9 -r "supermariowar_$(date +%F)_windows.zip" supermariowar
 
       - name: Upload artifacts
+        if: github.repository == 'mmatyas/supermariowar'
         uses: actions/upload-artifact@v6
         with:
           name: supermariowar_windows
@@ -81,6 +83,7 @@ jobs:
         run: ctest --test-dir build/tests --output-on-failure --build-config Release
 
       - name: Package
+        if: github.repository == 'mmatyas/supermariowar'
         shell: bash
         run: |
           cmake --install build --prefix supermariowar --strip --config Release
@@ -89,6 +92,7 @@ jobs:
           7z a "supermariowar_$(date +%F)_windows-msvc.zip" supermariowar
 
       - name: Upload artifacts
+        if: github.repository == 'mmatyas/supermariowar'
         uses: actions/upload-artifact@v6
         with:
           name: supermariowar_windows-msvc

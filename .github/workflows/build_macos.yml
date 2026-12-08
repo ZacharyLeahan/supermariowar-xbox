@@ -24,12 +24,14 @@ jobs:
         run: ctest --test-dir build/tests --output-on-failure
 
       - name: Package
+        if: github.repository == 'mmatyas/supermariowar'
         run: |
           cmake --install build --prefix supermariowar --strip
           rm -rf supermariowar/include supermariowar/lib
           zip -9 -r "supermariowar_$(date +%F)_macos.zip" supermariowar
 
       - name: Upload artifacts
+        if: github.repository == 'mmatyas/supermariowar'
         uses: actions/upload-artifact@v6
         with:
           name: supermariowar_macos
