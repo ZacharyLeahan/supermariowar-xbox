@@ -578,7 +578,7 @@ void CMap::loadMap(const std::string& file, ReadType iReadType)
 
 #ifdef XODK
     if (iReadType != read_type_summary)
-        g_tilesetmanager->releaseSpritesForMapChange(file);
+        g_tilesetmanager->releaseSpritesForMapChange(file, iReadType == read_type_preview);
 #endif
 
     eyecandy[0] = 0;
@@ -633,6 +633,21 @@ void CMap::loadMap(const std::string& file, ReadType iReadType)
     if (iReadType == read_type_summary)
         return;
 
+#ifdef XODK
+    if (iReadType == read_type_full) {
+        std::vector<std::vector<short>> tilesBySet(g_tilesetmanager->count());
+        for (const auto& column : mapdata)
+            for (const auto& cell : column)
+                for (const auto& tile : cell)
+                    if (tile.iID >= 0 && static_cast<size_t>(tile.iID) < tilesBySet.size())
+                        tilesBySet[tile.iID].push_back(tile.iRow * CTileset::MAX_TILES_PER_AXIS + tile.iCol);
+
+        // Moving platforms have already rendered their own surfaces during map loading.
+        for (size_t i = 0; i < tilesBySet.size(); ++i)
+            if (!tilesBySet[i].empty())
+                g_tilesetmanager->tileset(i)->packGameTiles(std::move(tilesBySet[i]));
+    }
+#endif
     clearWarpLocks();
     cout << " done" << endl;
 }

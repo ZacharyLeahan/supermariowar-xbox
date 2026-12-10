@@ -17,3 +17,7 @@
 **Windows evaluation pending.** The map-change call currently runs only on Xbox. Windows could use less memory across a long tour, but consecutive maps that share a tileset could take longer to load because the game decodes those images again. The 9.6 MiB measurement above applies only to the earlier patch.
 
 **Proposed Windows test.** Compare two Windows builds of `d0a357a4`, enabling the map-change call in one. Start each run in a fresh process with the same assets and player settings. Play Valley, Wonder Winterland, Field Day, Fortress, Watery Day, DoomsDay, Flying Fortress and Rat Race in order, then repeat the tour in the same session. Record peak private bytes, private bytes at each scoreboard and time from match start to playable. Include a same-map rematch to check cache reuse.
+
+## Load tileset image sizes on demand
+
+The game can keep tile dimensions and collision types separately from the decoded images. A Windows upstream patch could load the preview and thumbnail sizes on first use, preserving the downscaling fallback for custom tilesets. Measure Windows peak private bytes and preview latency on Lake Blues and when switching between the selector and a match. Windows memory savings for this change remain unmeasured. The Xbox measurements also include row-by-row PNG decoding and packing the tiles used by each map. [Xbox regression test](BUILD.md#four-player-tileset-memory-regression)

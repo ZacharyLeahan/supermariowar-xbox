@@ -1,4 +1,7 @@
 #include "TilesetManager.h"
+#ifdef XODK
+#include "tileset_image.h"
+#endif
 
 #include "FileIO.h"
 #include "path.h"
@@ -64,13 +67,14 @@ std::vector<TileType> readTileTypeFile(const fs::path& path)
     return tiletypes;
 }
 
-gfxSprite loadImageOrDownscale(const std::filesystem::path& path, const gfxSprite& largeRes)
+gfxSprite loadImageOrDownscale(const std::filesystem::path& path, CTileset& tileset, DrawSize fallback)
 {
     try {
         return ImageLoader(path).create();
     } catch (const std::string& err) {
         printf("\nwarning: %s -> falling back to downscaled image\n", err.c_str());
 
+        const gfxSprite& largeRes = tileset.sprite(fallback);
         auto image = gfxSprite::blank(largeRes.getWidth() / 2, largeRes.getHeight() / 2, std::nullopt);
         if (!SDL_BlitSurfaceScaled(largeRes.getSurface(), nullptr, image.getSurface(), nullptr, SDL_SCALEMODE_PIXELART)) {
             fprintf(stderr, "SDL_BlitSurface error: %s\n", SDL_GetError());
@@ -98,31 +102,48 @@ void CTileset::ensureLoaded()
 
     m_tiletypes = readTileTypeFile(m_tileset_dir / "tileset.tls");
 
-    m_sprite_large = ImageLoader(m_tileset_dir / "large.png").create();
-    m_sprite_medium = loadImageOrDownscale(m_tileset_dir / "medium.png", m_sprite_large);
-    m_sprite_small = loadImageOrDownscale(m_tileset_dir / "small.png", m_sprite_medium);
-
-    m_width = std::min(m_sprite_large.getWidth() / TILESIZE, MAX_TILES_PER_AXIS);
-    m_height = std::min(m_sprite_large.getHeight() / TILESIZE, MAX_TILES_PER_AXIS);
+    const auto& large = sprite(DrawSize::Ingame);
+    m_width = std::min(large.getWidth() / TILESIZE, MAX_TILES_PER_AXIS);
+    m_height = std::min(large.getHeight() / TILESIZE, MAX_TILES_PER_AXIS);
+    m_hasTileInfo = true;
+#ifdef XODK
+    // Reading map dimensions must not pin a full-size sheet for every tileset in a preview.
+    m_sprite_large = gfxSprite();
+#endif
 }
 
 
 void CTileset::releaseSprites()
 {
-    if (m_modified)
-        return;
+#ifdef XODK
+    m_gameAtlas = gfxSprite();
+    m_gameTiles.clear();
+#endif
     m_sprite_large = gfxSprite();
     m_sprite_medium = gfxSprite();
     m_sprite_small = gfxSprite();
 }
 
-const gfxSprite& CTileset::sprite(DrawSize size) const
+const gfxSprite& CTileset::sprite(DrawSize size)
 {
-    assert(m_sprite_large); // call ensureLoaded first!
     switch (size) {
-        case DrawSize::Ingame: return m_sprite_large;
-        case DrawSize::Preview: return m_sprite_medium;
-        case DrawSize::Thumbnail: return m_sprite_small;
+        case DrawSize::Preview:
+            if (!m_sprite_medium)
+                m_sprite_medium = loadImageOrDownscale(m_tileset_dir / "medium.png", *this, DrawSize::Ingame);
+            return m_sprite_medium;
+        case DrawSize::Thumbnail:
+            if (!m_sprite_small)
+                m_sprite_small = loadImageOrDownscale(m_tileset_dir / "small.png", *this, DrawSize::Preview);
+            return m_sprite_small;
+        case DrawSize::Ingame:
+            break;
+    }
+    if (!m_sprite_large) {
+#ifdef XODK
+        m_sprite_large = xbox::loadTilesetImage(m_tileset_dir / "large.png");
+#else
+        m_sprite_large = ImageLoader(m_tileset_dir / "large.png").create();
+#endif
     }
     return m_sprite_large;
 }
@@ -164,8 +185,21 @@ TileType CTileset::decrementTileType(size_t tileCol, size_t tileRow)
 }
 
 
-void CTileset::draw(DrawSize drawsize, const SDL_Rect& srcRect, SDL_Surface* dstSurface, const SDL_Rect& dstRect) const
+void CTileset::draw(DrawSize drawsize, const SDL_Rect& srcRect, SDL_Surface* dstSurface, const SDL_Rect& dstRect)
 {
+#ifdef XODK
+    if (drawsize == DrawSize::Ingame && m_gameAtlas && srcRect.w == TILESIZE && srcRect.h == TILESIZE &&
+        srcRect.x % TILESIZE == 0 && srcRect.y % TILESIZE == 0) {
+        const int key = srcRect.y / TILESIZE * MAX_TILES_PER_AXIS + srcRect.x / TILESIZE;
+        auto it = std::lower_bound(m_gameTiles.begin(), m_gameTiles.end(), key);
+        if (it != m_gameTiles.end() && *it == key) {
+            const int index = static_cast<int>(it - m_gameTiles.begin());
+            const int columns = m_gameAtlas.getWidth() / TILESIZE;
+            m_gameAtlas.draw({index % columns * TILESIZE, index / columns * TILESIZE, TILESIZE, TILESIZE}, dstSurface, dstRect);
+            return;
+        }
+    }
+#endif
     sprite(drawsize).draw(srcRect, dstSurface, dstRect);
 }
 
@@ -262,13 +296,14 @@ void CTilesetManager::Draw(
 }
 
 
-void CTilesetManager::releaseSpritesForMapChange(const std::string& nextMap)
+void CTilesetManager::releaseSpritesForMapChange(const std::string& nextMap, bool preview)
 {
-    if (nextMap == m_cachedMap)
+    if (nextMap == m_cachedMap && preview == m_cachedPreview)
         return;
     for (CTileset& tileset : m_tilesets)
         tileset.releaseSprites();
     m_cachedMap = nextMap;
+    m_cachedPreview = preview;
 }
 
 CTileset* CTilesetManager::tileset(size_t index)

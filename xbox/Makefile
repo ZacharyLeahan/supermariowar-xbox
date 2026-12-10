@@ -4,7 +4,7 @@ XODK_TITLE_ID := 534D5732
 XODK_EXCEPTIONS := yes
 XODK_BUILD_DIR ?= build-xbox
 XODK_SOURCES := $(shell find src/common src/smw -name '*.cpp' ! -path '*/platform/network/enet/*' ! -name 'MenuTemplate.cpp')
-XODK_SOURCES += xbox/controllers.cpp
+XODK_SOURCES += xbox/controllers.cpp xbox/tileset_atlas.cpp xbox/tileset_image.cpp
 XODK_CXXFLAGS_EXTRA := -DSMW_SCREEN_FORMAT=SDL_PIXELFORMAT_RGB565 -DNDEBUG -DNETWORK_DISABLED -DSDL_MAIN_HANDLED -Wno-c++11-narrowing
 XODK_CXXFLAGS_EXTRA += -Isrc/common -Isrc/common_netplay -Isrc/smw -Ixbox -Ixbox/include -I$(TOML11_DIR)/include
 XODK_CXXFLAGS_EXTRA += -DGIT_REVISION=\"$(shell git rev-parse --short HEAD)\" -DGIT_DATE=\"$(shell git log -1 --format=%cs)\"

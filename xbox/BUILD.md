@@ -33,6 +33,14 @@ Finish Shyguy Tag and Greed. In the Hammer Boss fight, let both players run out 
 
 To stress music loading, use a disposable copy of the Standard game music pack. Keep its four menu and results entries and set each gameplay category in `Music.txt` to the single track `SMB_Overground.ogg`. Repeat the tour, then enter the SMB3 world in the same session. Finish Grassland 1, return to the overworld and start the next level. Check that the song plays during matches and that menu and results music still switch. Package the original playlist.
 
+### Four-player tileset memory regression
+
+Use the Classic asset packs, set all four slots to human, and ready each controller separately. Start a 10-second Time Limit match on Lake Blues. Xbox v0.4.3 ran out of memory loading `powerdown.wav` on a physical 128 MiB Xbox. The same release ran out of memory loading a platform image in 64 MiB xemu with one player and three bots. Both failures happened before the first match became playable.
+
+For repeated map changes, play Lake Blues, Clean Air, The Mausoleum and Moby Dick twice without restarting the game. Check that each match loads, accepts input and returns to the scoreboard. On the physical Xbox, four controller ports played seven Coin Collection matches with a one-coin goal and 12 coins on the map, followed by a two-minute Time Limit match on Moby Dick. All eight returned to the scoreboard. The final match was a four-way tie, so the tour left its eighth medal column empty for a replay.
+
+The Xbox build now decodes stock full-size tileset PNGs one row at a time and keeps the tiles the map uses. Previews load the size they need. In a 64 MiB xemu run through all 290 map previews twice, the lowest available memory sampled after a preview rose from 1.88 MiB to 11.61 MiB. The gameplay build finished the eight-stage tour in the same memory configuration.
+
 ## Upstream review build
 
 The [review branch](https://github.com/ZacharyLeahan/supermariowar-xbox/tree/xbox/current-port) builds from upstream's SDL3 source. Its [CI artifact for commit `4f330603`](https://github.com/ZacharyLeahan/supermariowar-xbox/actions/runs/48609739628) was tested on an original Xbox on December 10, 2026. The executable read back from the console matched the CI SHA-256, `fffb43f8e9958e8f03f34445be9d7d41508b4aa4d56b223886ce43846fa20f54`.
