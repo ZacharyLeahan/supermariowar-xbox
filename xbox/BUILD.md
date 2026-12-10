@@ -18,6 +18,12 @@ The Xbox target uses a 640×480 RGB565 screen to fit the game, sounds and map su
 
 The Original Xbox CI job runs the build from a fresh checkout, checks the SMW2 certificate title ID, and uploads the executable as a workflow artifact. Players can download the copy-ready ZIP from [Xbox releases](https://github.com/ZacharyLeahan/supermariowar-xbox/releases/latest).
 
+## Upstream review build
+
+The [review branch](https://github.com/ZacharyLeahan/supermariowar-xbox/tree/xbox/current-port) builds from upstream's SDL3 source. Its [CI artifact for commit `4f330603`](https://github.com/ZacharyLeahan/supermariowar-xbox/actions/runs/48609739628) was tested on an original Xbox on December 10, 2026. The executable read back from the console matched the CI SHA-256, `fffb43f8e9958e8f03f34445be9d7d41508b4aa4d56b223886ce43846fa20f54`.
+
+The controller navigated into a Classic match on Osmu. Stereo audio was captured during play. LT + RT + Back + Black returned the console to its default XBMC dashboard, where navigation produced sound on both channels.
+
 ## NXDK compatibility build
 
 The previous Xbox port and its source history are preserved here. Its lock uses XboxDev/nxdk commit `848bc0e9b4cfbc07905b95acd63d7a08f82f89dc`. This build reconstructs the older SDL2 game revision that the original port targets. Its native Windows and macOS double-click launchers are in this directory. See the [compatibility build and controls](README.md).
