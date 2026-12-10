@@ -21,6 +21,7 @@ constexpr auto TAG_SFX = "sfx";
 class AudioSystem {
 public:
     AudioSystem();
+    ~AudioSystem();
 
     MixAudioPtr openAudio(const std::filesystem::path& path);
 
@@ -108,6 +109,12 @@ AudioSystem::AudioSystem()
     MIX_SetTrackStoppedCallback(m_music_track.get(), &musicfinished, nullptr);
 }
 
+
+AudioSystem::~AudioSystem()
+{
+    // A stopped music track can start the next song during teardown.
+    MIX_SetTrackStoppedCallback(m_music_track.get(), nullptr, nullptr);
+}
 
 MixAudioPtr AudioSystem::openAudio(const fs::path& path)
 {

@@ -1,6 +1,7 @@
 #include "controllers.h"
 #include "GameValues.h"
 #include "joystick.h"
+#include "sfx.h"
 #include <algorithm>
 #include <xodk/title/title.hpp>
 
@@ -29,8 +30,11 @@ void checkResetChord(const SDL_Event& event)
     if (pad && SDL_GetJoystickButton(pad, SDL_GAMEPAD_BUTTON_BACK) &&
         SDL_GetJoystickButton(pad, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) &&
         SDL_GetJoystickAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 16384 &&
-        SDL_GetJoystickAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 16384)
+        SDL_GetJoystickAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 16384) {
+        sfx_close();
+        SDL_QuitSubSystem(SDL_INIT_AUDIO);
         xodk::title::Reboot();
+    }
 }
 
 void attachController(SDL_JoystickID id)

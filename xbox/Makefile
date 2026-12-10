@@ -1,6 +1,6 @@
 # Invoke from the repository root with make -f xbox/Makefile.
 XODK_TITLE := Super Mario War
-XODK_TITLE_ID := 534D5702
+XODK_TITLE_ID := 534D5732
 XODK_EXCEPTIONS := yes
 XODK_BUILD_DIR ?= build-xbox
 XODK_SOURCES := $(shell find src/common src/smw -name '*.cpp' ! -path '*/platform/network/enet/*' ! -name 'MenuTemplate.cpp')
