@@ -16,6 +16,8 @@ Copy the assembled folder to your Xbox HDD and launch `default.xbe`. Use a fresh
 
 The Xbox target uses a 640×480 RGB565 screen to fit the game, sounds and map surfaces into retail console memory. It sets gamepad defaults before the upstream configuration reader loads saved bindings. A jumps and confirms, B cancels, and the D-pad navigates. LT + RT + Back + Black requests a console reboot. Settings use the title's save folder.
 
+The Original Xbox CI job runs the build from a fresh checkout, checks the SMW2 certificate title ID, and uploads the executable as a workflow artifact. Players can download the copy-ready ZIP from [Xbox releases](https://github.com/ZacharyLeahan/supermariowar-xbox/releases/latest).
+
 ## NXDK compatibility build
 
 The previous Xbox port and its source history are preserved here. Its lock uses XboxDev/nxdk commit `848bc0e9b4cfbc07905b95acd63d7a08f82f89dc`. This build reconstructs the older SDL2 game revision that the original port targets. Its native Windows and macOS double-click launchers are in this directory. See the [compatibility build and controls](README.md).

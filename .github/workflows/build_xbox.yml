@@ -1,0 +1,37 @@
+name: Original Xbox
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  xbox:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install LLVM 21
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y clang-21 llvm-21 lld-21
+      - name: Build Xbox executable
+        run: bash xbox/build-current.sh
+      - name: Verify Xbox title ID
+        shell: python
+        run: |
+          import hashlib
+          import struct
+          from pathlib import Path
+
+          xbe = Path("build-xbox/xbox/default.xbe").read_bytes()
+          assert xbe[:4] == b"XBEH", "Missing XBE header"
+          base, = struct.unpack_from("<I", xbe, 0x104)
+          certificate, = struct.unpack_from("<I", xbe, 0x118)
+          offset = certificate - base
+          assert 0 <= offset <= len(xbe) - 12, "Invalid XBE certificate"
+          title_id, = struct.unpack_from("<I", xbe, offset + 8)
+          assert title_id == 0x534D5732, f"Unexpected title ID {title_id:08X}"
+          print("default.xbe SHA-256", hashlib.sha256(xbe).hexdigest())
+      - uses: actions/upload-artifact@v4
+        with:
+          name: supermariowar-xbox
+          path: build-xbox/xbox/default.xbe
+          if-no-files-found: error

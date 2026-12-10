@@ -10,6 +10,9 @@ from unittest import mock
 
 
 root = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(root))
+import game_files
+
 spec = importlib.util.spec_from_file_location("build_xbox", root / "build-xbox.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
@@ -53,7 +56,8 @@ with tempfile.TemporaryDirectory(prefix="smw-build-xbox-test-") as tmp:
     with mock.patch.object(module.sys, "platform", "linux"), \
          mock.patch.object(module.sys, "argv", argv), \
          mock.patch.object(module, "revision", fake_revision), \
-         mock.patch.object(module, "git", fake_git), \
+         mock.patch.object(game_files, "revision", fake_revision), \
+         mock.patch.object(game_files, "git", fake_git), \
          mock.patch.object(module.subprocess, "run", fake_run):
         module.main()
 
