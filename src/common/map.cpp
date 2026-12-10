@@ -16,6 +16,7 @@
 
 #include <SDL3_image/SDL_image.h>
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 using std::cout;
@@ -564,6 +565,8 @@ void CMap::ClearAnimatedTiles()
     }
 
     animatedtiles.clear();
+    iAnimatedTileCount = 0;
+    animatedTilesSurface = gfxSprite();
 }
 
 void CMap::loadMap(const std::string& file, ReadType iReadType)
@@ -1979,7 +1982,13 @@ void CMap::SetupAnimatedTiles()
     if (iAnimatedTileCount > 0) {
         animatedFrontmapSurface = rm->spr_frontmap[g_iCurrentDrawIndex].getSurface();
         animatedBackmapSurface = rm->spr_backmap[g_iCurrentDrawIndex].getSurface();
-        animatedTilesSurface = gfxSprite::blank(1024, 1024);
+        // Each animated layer (or platform tile) occupies four 32-pixel frames.
+        size_t frameCount = 0;
+        for (const AnimatedTile* tile : animatedtiles) {
+            frameCount += 4 * (int(tile->fBackgroundAnimated) + int(tile->fForegroundAnimated) + int(tile->pPlatform != nullptr));
+        }
+        const size_t rows = std::clamp<size_t>((frameCount + 31) / 32, 1, 32);
+        animatedTilesSurface = gfxSprite::blank(1024, rows * 32);
 
         std::vector<AnimatedTile*>::iterator iter = animatedtiles.begin(), lim = animatedtiles.end();
 

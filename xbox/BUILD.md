@@ -18,6 +18,21 @@ The Xbox target uses a 640×480 RGB565 screen to fit the game, sounds and map su
 
 The Original Xbox CI job runs the build from a fresh checkout, checks the SMW2 certificate title ID, and uploads the executable as a workflow artifact. Players can download the copy-ready ZIP from [Xbox releases](https://github.com/ZacharyLeahan/supermariowar-xbox/releases/latest).
 
+### Boss exit regression test
+
+In a staged test copy, save the following as `data/tours/00 Mode Check.txt`. Select Tour, choose 00 Mode Check, and play with one human and one bot.
+
+```text
+1.8.0.0
+0smw,21,5,1,0,Shyguy Tag,1,0,0
+0smw,17,1,1,0,Greed,310,1,2,0
+0smw,1001,5,1,0,Hammer Boss,0,0,3
+```
+
+Finish Shyguy Tag and Greed. In the Hammer Boss fight, let both players run out of lives, then press Start on the loss screen. The scoreboard should retain the first two results. Select Next and start the boss fight again. Repeat the loss and retry at least three times in the same session. The v0.4.1 hardware failure showed an out-of-memory error loading `Land_Classic.png` on the way back to the scoreboard. Remove the test tour before packaging.
+
+To stress music loading, use a disposable copy of the Standard game music pack. Keep its four menu and results entries and set each gameplay category in `Music.txt` to the single track `SMB_Overground.ogg`. Repeat the tour, then enter the SMB3 world in the same session. Finish Grassland 1, return to the overworld and start the next level. Check that the song plays during matches and that menu and results music still switch. Package the original playlist.
+
 ## Upstream review build
 
 The [review branch](https://github.com/ZacharyLeahan/supermariowar-xbox/tree/xbox/current-port) builds from upstream's SDL3 source. Its [CI artifact for commit `4f330603`](https://github.com/ZacharyLeahan/supermariowar-xbox/actions/runs/48609739628) was tested on an original Xbox on December 10, 2026. The executable read back from the console matched the CI SHA-256, `fffb43f8e9958e8f03f34445be9d7d41508b4aa4d56b223886ce43846fa20f54`.

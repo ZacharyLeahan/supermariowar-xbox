@@ -58,5 +58,7 @@ void LoadCurrentMapBackground()
     if (!FileExists(path))
         path = convertPath("gfx/packs/backgrounds/Land_Classic.png", gamegraphicspacklist->currentPath());
 
+    // The old background can be freed before decoding and converting its replacement.
+    rm->spr_background = gfxSprite();
     rm->spr_background = ImageLoader(path).withoutColorKey().create();
 }

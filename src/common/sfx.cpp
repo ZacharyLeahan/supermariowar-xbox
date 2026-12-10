@@ -26,7 +26,7 @@ public:
     MixAudioPtr openAudio(const std::filesystem::path& path);
 
     std::pair<MIX_Track*, size_t> playAsEffect(const MixAudioPtr& audio, long repeats = 0);
-    void playAsMusic(const MixAudioPtr& audio, long repeats = -1);
+    void playAsMusic(const std::string& filename, long repeats);
     bool isMusicPlaying() const;
 
     void stopMusicTrack() const;
@@ -49,7 +49,7 @@ private:
     std::array<MixTrackPtr, sfxSound::k_channels> m_sfx_tracks;
     size_t m_next_free_sfxtrack_idx = 0;
 
-    void playAudio(const MixAudioPtr& audio, const MixTrackPtr& track, long repeats);
+    void playTrack(const MixTrackPtr& track, long repeats);
     void stopAudioTrack(const MixTrackPtr& track) const;
 };
 
@@ -135,17 +135,27 @@ std::pair<MIX_Track*, size_t> AudioSystem::playAsEffect(const MixAudioPtr& audio
     const size_t track_idx = m_next_free_sfxtrack_idx;
     m_next_free_sfxtrack_idx = (m_next_free_sfxtrack_idx + 1) % m_sfx_tracks.size();
 
-    playAudio(audio, m_sfx_tracks[track_idx], repeats);
+    MIX_SetTrackAudio(m_sfx_tracks[track_idx].get(), audio.get());
+    playTrack(m_sfx_tracks[track_idx], repeats);
 
     return std::make_pair(m_sfx_tracks[track_idx].get(), track_idx);
 }
 
-void AudioSystem::playAsMusic(const MixAudioPtr& audio, long repeats)
+void AudioSystem::playAsMusic(const std::string& filename, long repeats)
 {
-    playAudio(audio, m_music_track, repeats);
+    if (filename.empty())
+        return;
+
+    // The mixer owns the stream until the track is replaced or destroyed.
+    SDL_IOStream* stream = SDL_IOFromFile(filename.c_str(), "rb");
+    if (!stream || !MIX_SetTrackIOStream(m_music_track.get(), stream, true)) {
+        SDL_Log("Could not stream music %s: %s", filename.c_str(), SDL_GetError());
+        return;
+    }
+    playTrack(m_music_track, repeats);
 }
 
-void AudioSystem::playAudio(const MixAudioPtr& audio, const MixTrackPtr& track, long repeats)
+void AudioSystem::playTrack(const MixTrackPtr& track, long repeats)
 {
     const SDL_PropertiesID options = SDL_CreateProperties();
     if (!options)
@@ -153,7 +163,6 @@ void AudioSystem::playAudio(const MixAudioPtr& audio, const MixTrackPtr& track, 
 
     SDL_SetNumberProperty(options, MIX_PROP_PLAY_LOOPS_NUMBER, repeats);
 
-    MIX_SetTrackAudio(track.get(), audio.get());
     MIX_PlayTrack(track.get(), options);
 
     SDL_DestroyProperties(options);
@@ -273,12 +282,12 @@ void sfxSound::onTrackFinished(void*, MIX_Track* rawptr)
 
 
 sfxMusic::sfxMusic(const fs::path& path)
-    : m_audio(s_audiosys->openAudio(path))
+    : m_filename(path.generic_string())
 {}
 
 void sfxMusic::play(bool fPlayonce, bool fResume) {
-    s_audiosys->playAsMusic(m_audio, fPlayonce ? 0 : -1);
     fResumeMusic = fResume;
+    s_audiosys->playAsMusic(m_filename, fPlayonce ? 0 : -1);
 }
 
 void sfxMusic::stop() {

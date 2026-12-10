@@ -62,6 +62,6 @@ public:
     static inline bool fResumeMusic = true;
 
 private:
-    MixAudioPtr m_audio;
+    std::string m_filename;
     bool m_paused = false;
 };

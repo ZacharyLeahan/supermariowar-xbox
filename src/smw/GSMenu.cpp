@@ -370,7 +370,7 @@ void MenuState::onEnterState()
     }
 
     if (game_values.matchtype != MatchType::World && game_values.matchtype != MatchType::QuickGame && game_values.matchtype != MatchType::NetGame) {
-        if (mCurrentMenu == mGameSettingsMenu.get() || mCurrentMenu == mTournamentScoreboardMenu.get())
+        if (mCurrentMenu == mGameSettingsMenu.get())
             mGameSettingsMenu->miMapField->LoadCurrentMap();
     }
 
@@ -846,6 +846,7 @@ void MenuState::update()
                         mCurrentMenu = mTourStopMenu.get();
                     } else {
                         mCurrentMenu = mGameSettingsMenu.get();
+                        mGameSettingsMenu->miMapField->LoadCurrentMap();
                     }
                 }
             }
