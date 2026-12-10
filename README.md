@@ -16,6 +16,8 @@ We aim to stay current with both Xbox development kits. The SDL3 game tracks the
 
 For an upstream review, start with the current SDL3 build recipe and controller code. Where the game needs a platform hook, keep the shared change small and preserve the existing desktop defaults. For example, the Xbox recipe selects RGB565 while desktop builds keep their existing pixel format. Submit independently reproducible shared fixes as separate pull requests. The older SDL2 port and the fork's release packaging can stay here when proposing the current Xbox target. [Xbox Makefile](xbox/Makefile) · [Controller integration](xbox/controllers.cpp)
 
+Shared game changes with evidence from desktop and Xbox testing are listed in the [upstream game candidate tracker](xbox/GAME-UPSTREAM-CANDIDATES.md).
+
 [Upstream gameplay screenshots](https://github.com/mmatyas/supermariowar/blob/master/docs/gfx/screenshots.png)
 
 # Super Mario War
