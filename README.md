@@ -4,7 +4,7 @@ This fork follows the SDL3 game from [mmatyas/supermariowar](https://github.com/
 
 ## Xbox releases
 
-Download [default.xbe](https://github.com/ZacharyLeahan/supermariowar-xbox/releases/latest/download/default.xbe) to update an existing v0.4.0 installation. For a fresh installation or an upgrade from the older SDL2 port, use the ZIP and its setup instructions to assemble the executable with the matching upstream game data. [Xbox releases](https://github.com/ZacharyLeahan/supermariowar-xbox/releases/latest)
+Download the ZIP, extract it, and copy the `SuperMarioWar` folder to your Xbox games directory. Launch `default.xbe` to play. [Xbox releases](https://github.com/ZacharyLeahan/supermariowar-xbox/releases/latest)
 
 The v0.4.1 SDL3 build ran a Classic match on an original Xbox and returned to its default XBMC dashboard with working menu audio. XBMC4Gamers also launched separately and played menu sounds. A direct reset through Rocky5's dashloader into XBMC4Gamers remains unverified. The current port uses XODK with NXDK-derived drivers. [Xbox build and controller details](xbox/BUILD.md)
 
