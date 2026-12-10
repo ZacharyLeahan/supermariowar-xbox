@@ -1,12 +1,18 @@
 # Super Mario War – Xbox
 
-This fork follows the SDL3 game from [mmatyas/supermariowar](https://github.com/mmatyas/supermariowar). We keep the original Xbox port under `xbox/` and the changes to shared game code small so we can merge upstream updates and offer individual Xbox changes for the maintainers to review. We hope the Xbox build can eventually ship alongside the other platforms in upstream releases.
+This fork builds the upstream SDL3 game for the original Xbox. Our goal is to keep the port current and make it easy for the upstream maintainers to include an Xbox build in a future release. [Upstream project](https://github.com/mmatyas/supermariowar)
 
 ## Xbox releases
 
 Download the ZIP, extract it, and copy the `SuperMarioWar` folder to your Xbox games directory. Launch `default.xbe` to play. [Xbox releases](https://github.com/ZacharyLeahan/supermariowar-xbox/releases/latest)
 
 The v0.4.1 SDL3 build ran a Classic match on an original Xbox and returned to its default XBMC dashboard with working menu audio. XBMC4Gamers also launched separately and played menu sounds. A direct reset through Rocky5's dashloader into XBMC4Gamers remains unverified. The current port uses XODK with NXDK-derived drivers. [Xbox build and controller details](xbox/BUILD.md)
+
+## Following upstream and contributing the port
+
+The fork's `main` follows upstream's `master`, including the game data revision chosen by upstream. Check for new commits regularly and before each Xbox release. When upstream advances, merge its changes on a branch, run the desktop checks, build the Xbox executable, and test a match and dashboard return on hardware before publishing the next ZIP. [Maintainer commands](xbox/BUILD.md#following-upstream)
+
+For an upstream review, start with the current SDL3 build recipe and controller code. Where the game needs a platform hook, keep the shared change small and preserve the existing desktop defaults. For example, the Xbox recipe selects RGB565 while desktop builds keep their existing pixel format. Submit independently reproducible shared fixes as separate pull requests. The older SDL2 port and the fork's release packaging can stay here when proposing the current Xbox target. [Xbox Makefile](xbox/Makefile) · [Controller integration](xbox/controllers.cpp)
 
 [Upstream gameplay screenshots](https://github.com/mmatyas/supermariowar/blob/master/docs/gfx/screenshots.png)
 

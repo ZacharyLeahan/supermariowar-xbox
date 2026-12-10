@@ -22,6 +22,16 @@ The previous Xbox port and its source history are preserved here. Its lock uses 
 
 ## Following upstream
 
-The root source and `data` gitlink follow [mmatyas/supermariowar](https://github.com/mmatyas/supermariowar). Merge future upstream changes into `main`, review new asset paths and the small platform hooks in `src/`, and build the current game again. Xbox-specific sources, dependencies and build recipes live under `xbox/`. The asset audit checks the published tree and fork additions while allowing inherited upstream history.
+From a clone of this fork, configure the upstream remote once with `git remote add upstream https://github.com/mmatyas/supermariowar.git` if it is missing. Fetch both branches before checking their history.
+
+```sh
+git fetch upstream master
+git fetch origin main
+git rev-list --left-right --count upstream/master...origin/main
+```
+
+The first number counts upstream commits missing from the fork. Zero means the fork contains upstream's current tip. The second number counts commits unique to the fork. When the first number is positive, create a sync branch from `origin/main` and merge `upstream/master`. Review any changes to the `data` submodule pointer, run `git submodule update --init -- data`, and check that the Xbox staging command above accepts the updated assets. Merge the reviewed sync branch into `main`.
+
+To prepare an Xbox contribution, branch from `upstream/master`. Use `git diff upstream/master...origin/main -- src` to inventory shared changes. Bring over the current target and only the hooks it needs, including controller input, graphics format and settings storage. Test the build from that branch so a reviewer can reproduce it without the fork's compatibility port or release workflow.
 
 [XODK v0.1.13](https://github.com/kooscode/xodk/releases/tag/v0.1.13) · [XODK component credits](https://github.com/kooscode/xodk/blob/v0.1.13/THIRD_PARTY.md) · [NXDK revision](https://github.com/XboxDev/nxdk/commit/848bc0e9b4cfbc07905b95acd63d7a08f82f89dc)
