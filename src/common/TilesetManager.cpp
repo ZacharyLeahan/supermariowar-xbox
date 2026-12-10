@@ -107,6 +107,15 @@ void CTileset::ensureLoaded()
 }
 
 
+void CTileset::releaseSprites()
+{
+    if (m_modified)
+        return;
+    m_sprite_large = gfxSprite();
+    m_sprite_medium = gfxSprite();
+    m_sprite_small = gfxSprite();
+}
+
 const gfxSprite& CTileset::sprite(DrawSize size) const
 {
     assert(m_sprite_large); // call ensureLoaded first!
@@ -252,6 +261,15 @@ void CTilesetManager::Draw(
     tileset_ptr->draw(drawsize, src_rect, dstSurface, dst_rect);
 }
 
+
+void CTilesetManager::releaseSpritesForMapChange(const std::string& nextMap)
+{
+    if (nextMap == m_cachedMap)
+        return;
+    for (CTileset& tileset : m_tilesets)
+        tileset.releaseSprites();
+    m_cachedMap = nextMap;
+}
 
 CTileset* CTilesetManager::tileset(size_t index)
 {

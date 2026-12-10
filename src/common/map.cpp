@@ -576,6 +576,11 @@ void CMap::loadMap(const std::string& file, ReadType iReadType)
 
     ClearAnimatedTiles();
 
+#ifdef XODK
+    if (iReadType != read_type_summary)
+        g_tilesetmanager->releaseSpritesForMapChange(file);
+#endif
+
     eyecandy[0] = 0;
     eyecandy[1] = 0;
     eyecandy[2] = 0;

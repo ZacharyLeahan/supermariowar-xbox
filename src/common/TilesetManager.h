@@ -23,6 +23,7 @@ public:
 
     explicit CTileset(std::filesystem::path dir);
     void ensureLoaded();
+    void releaseSprites();
     bool isLoaded() const { return m_sprite_large.operator bool(); }
     bool isModified() const { return m_modified; }
 
@@ -62,6 +63,7 @@ public:
 
     size_t indexFromName(const std::string& name) const;
     CTileset* tileset(size_t index);
+    void releaseSpritesForMapChange(const std::string& nextMap);
     size_t count() const { return m_tilesets.size(); }
 
     void Draw(SDL_Surface* dstSurface, size_t iTilesetID, DrawSize iTileSize,
@@ -81,6 +83,7 @@ public:
 
 private:
     std::vector<CTileset> m_tilesets;
+    std::string m_cachedMap;
     size_t m_classicTilesetIndex = SIZE_MAX;
 
     static const std::array<SDL_Rect, CTileset::MAX_TILES> s_rects_ingame;
