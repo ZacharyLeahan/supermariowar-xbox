@@ -12,6 +12,8 @@ On an original Xbox with Stellar firmware, the v0.4.1 release completed three co
 
 The fork's `main` follows upstream's `master`, including the game data revision chosen by upstream. Check for new commits regularly and before each Xbox release. When upstream advances, merge its changes on a branch, run the desktop checks, build the Xbox executable, and test a match and dashboard return on hardware before publishing the next ZIP. [Maintainer commands](xbox/BUILD.md#following-upstream)
 
+We aim to stay current with both Xbox development kits. The SDL3 game tracks the latest published XODK release, and the SDL2 compatibility build tracks upstream NXDK. Each build pins the version we tested. The two patch trackers record what we carry, what already has an upstream PR, and what evidence a new proposal needs. [XODK tracker](xbox/XODK-UPSTREAM-CANDIDATES.md) · [NXDK tracker](xbox/NXDK-UPSTREAM-CANDIDATES.md)
+
 For an upstream review, start with the current SDL3 build recipe and controller code. Where the game needs a platform hook, keep the shared change small and preserve the existing desktop defaults. For example, the Xbox recipe selects RGB565 while desktop builds keep their existing pixel format. Submit independently reproducible shared fixes as separate pull requests. The older SDL2 port and the fork's release packaging can stay here when proposing the current Xbox target. [Xbox Makefile](xbox/Makefile) · [Controller integration](xbox/controllers.cpp)
 
 [Upstream gameplay screenshots](https://github.com/mmatyas/supermariowar/blob/master/docs/gfx/screenshots.png)

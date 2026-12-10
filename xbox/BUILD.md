@@ -30,6 +30,8 @@ The previous Xbox port and its source history are preserved here. Its lock uses 
 
 ## Following upstream
 
+Check both SDKs when preparing a release. Compare the version in [build-current.sh](build-current.sh) with the [latest XODK release](https://github.com/kooscode/xodk/releases/latest), and the NXDK revision in [upstream-lock.json](upstream-lock.json) with [NXDK master](https://github.com/XboxDev/nxdk/commits/master/). For XODK, update the release, source commit and archive checksum together. For NXDK, check the pinned SDL submodule and recheck each carried patch against the new tree. Build the affected target from a clean checkout and repeat the relevant host tests, an xemu match, and a physical Xbox match and dashboard return before publishing the new pin. Update the corresponding tracker with the tested revision and any remaining gap. [XODK tracker](XODK-UPSTREAM-CANDIDATES.md) · [NXDK tracker](NXDK-UPSTREAM-CANDIDATES.md)
+
 From a clone of this fork, configure the upstream remote once with `git remote add upstream https://github.com/mmatyas/supermariowar.git` if it is missing. Fetch both branches before checking their history.
 
 ```sh
