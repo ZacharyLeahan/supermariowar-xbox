@@ -56,6 +56,9 @@
 #include "FPSLimiter.h"
 #include "GSSplashScreen.h"
 #include "joystick.h"
+#ifdef XODK
+#include "controllers.h"
+#endif
 
 #include <ctime>
 #include <cmath>
@@ -365,7 +368,14 @@ void main_game()
 
     create_gamemodes();
 
+#ifdef XODK
+    xbox::setControllerDefaults();
+#endif
     game_values.ReadConfig();
+#ifdef XODK
+    // Resolve unclaimed pads after loading saved device GUIDs and bindings.
+    xbox::bindConnectedControllers();
+#endif
 
     //Assign the powerup weights to the selected preset
     for (short iPowerup = 0; iPowerup < NUM_POWERUPS; iPowerup++) {

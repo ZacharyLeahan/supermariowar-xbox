@@ -7,7 +7,9 @@
 #include <cstdio>
 #include <format>
 
-#if _WIN32
+#if defined(XODK)
+#include <SDL3/SDL_filesystem.h>
+#elif _WIN32
 #include <windows.h>
 #endif
 
@@ -30,7 +32,10 @@ void ensureSettingsDir()
 {
     const std::string smwHome = GetHomeDirectory();
 
-#if	_WIN32
+#if defined(XODK)
+    if (!SDL_CreateDirectory(smwHome.c_str()))
+        perror("[error] Could not create settings directory");
+#elif _WIN32
     const bool success = CreateDirectory(smwHome.c_str(), NULL) || ERROR_ALREADY_EXISTS == GetLastError();
     if (!success)
         perror("[error] Could not create settings directory");

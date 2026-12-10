@@ -15,14 +15,13 @@ extern void SDLCALL musicfinished(void*, MIX_Track* rawptr);
 
 
 namespace {
-std::unique_ptr<class AudioSystem> s_audiosys;
-
 constexpr auto TAG_SFX = "sfx";
 
 
 class AudioSystem {
 public:
     AudioSystem();
+    ~AudioSystem();
 
     MixAudioPtr openAudio(const std::filesystem::path& path);
 
@@ -54,6 +53,8 @@ private:
     void stopAudioTrack(const MixTrackPtr& track) const;
 };
 
+
+std::unique_ptr<AudioSystem> s_audiosys;
 
 AudioSystem::SdlMixer::SdlMixer()
 {
@@ -108,6 +109,12 @@ AudioSystem::AudioSystem()
     MIX_SetTrackStoppedCallback(m_music_track.get(), &musicfinished, nullptr);
 }
 
+
+AudioSystem::~AudioSystem()
+{
+    // A stopped music track can start the next song during teardown.
+    MIX_SetTrackStoppedCallback(m_music_track.get(), nullptr, nullptr);
+}
 
 MixAudioPtr AudioSystem::openAudio(const fs::path& path)
 {

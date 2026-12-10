@@ -84,6 +84,10 @@ The game uses artwork and sounds from Nintendo games. We hope that this noncomme
 
 ## Building instructions
 
+### Original Xbox
+
+Build the SDL3 game with XODK and copy it to the console using the [Xbox build instructions](xbox/BUILD.md).
+
 ### Requirements
 
 - C++20 supporting compiler

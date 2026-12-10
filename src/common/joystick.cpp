@@ -1,4 +1,7 @@
 #include "joystick.h"
+#ifdef XODK
+#include "controllers.h"
+#endif
 
 #include "GameValues.h"
 #include "GlobalConstants.h"
@@ -56,7 +59,14 @@ void JoystickManager::scan()
 void JoystickManager::handleEvent(const SDL_Event& event)
 {
     if (event.type == SDL_EVENT_JOYSTICK_ADDED) {
+#ifdef XODK
+        const bool newlyAttached = !isAttached(event.jdevice.which);
+#endif
         open(event.jdevice.which);
+#ifdef XODK
+        if (newlyAttached && isAttached(event.jdevice.which))
+            xbox::attachController(event.jdevice.which);
+#endif
     }
     else if (event.type == SDL_EVENT_JOYSTICK_REMOVED) {
         const SDL_JoystickID deviceId = event.jdevice.which;

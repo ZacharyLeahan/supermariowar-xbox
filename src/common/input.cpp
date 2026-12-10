@@ -1,4 +1,7 @@
 #include "input.h"
+#ifdef XODK
+#include "controllers.h"
+#endif
 
 #include "GameValues.h"
 #include "GlobalConstants.h"
@@ -66,6 +69,9 @@ void CPlayerInput::ResetKeys()
 //iGameState == 0 for in game and 1 for menu
 void CPlayerInput::Update(SDL_Event event, short iGameState)
 {
+#ifdef XODK
+    xbox::checkResetChord(event);
+#endif
 	bool fFound = false;
     for (short iPlayer = -1; iPlayer < MAX_PLAYERS; iPlayer++) {
 		CInputControl * inputControl;
