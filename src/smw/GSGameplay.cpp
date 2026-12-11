@@ -2516,10 +2516,6 @@ void GameplayState::update()
 {
     read_network();
 
-    if (!netplay.active) {
-        checkWindEvent(iWindTimer, dNextWind);
-    }
-
     for (short iTeam = 0; iTeam < score_cnt; iTeam++) {
         iScoreTextOffset[iTeam] = 34 * game_values.teamcounts[iTeam] + 1;
     }
@@ -2533,6 +2529,8 @@ void GameplayState::update()
     if (xbox::checkMatchRecovery())
         return;
 #endif
+    if (!netplay.active)
+        checkWindEvent(iWindTimer, dNextWind);
     network_send_local_input();
 
     if (updateExitPauseDialog(iCountDownState)) {
