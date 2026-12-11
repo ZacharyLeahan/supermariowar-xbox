@@ -1,4 +1,7 @@
 #include "GSGameplay.h"
+#ifdef XODK
+#include "controllers.h"
+#endif
 
 #include "eyecandy.h"
 #include "FileList.h"
@@ -2076,6 +2079,9 @@ void GameplayState::onEnterState()
     previous_playerKeys = *current_playerKeys;
 
     initRunGame();
+#ifdef XODK
+    xbox::beginMatchRecovery();
+#endif
 
 #ifdef _DEBUG
     exitgametimer = 0;
@@ -2523,6 +2529,10 @@ void GameplayState::update()
 #endif
 
     handleInput();
+#ifdef XODK
+    if (xbox::checkMatchRecovery())
+        return;
+#endif
     network_send_local_input();
 
     if (updateExitPauseDialog(iCountDownState)) {

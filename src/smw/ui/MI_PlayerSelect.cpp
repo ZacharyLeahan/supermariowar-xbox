@@ -1,3 +1,6 @@
+#ifdef XODK
+#include "controllers.h"
+#endif
 #include "MI_PlayerSelect.h"
 
 #include "GameValues.h"
@@ -117,5 +120,8 @@ void MI_PlayerSelect::Draw()
 
     for (short iPlayer = 0; iPlayer < 4; iPlayer++) {
         spr->draw(m_pos.x + iPlayerPosition[iPlayer], m_pos.y + 16, {game_values.playercontrol[iPlayer] * 34 + 32, 206, 34, 32});
+#ifdef XODK
+        xbox::drawControllerIndicator(m_pos.x + iPlayerPosition[iPlayer] + 17, m_pos.y + 48, xbox::controllerConnected(iPlayer));
+#endif
     }
 }

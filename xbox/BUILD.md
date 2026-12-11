@@ -20,6 +20,13 @@ The Xbox target uses a 640×480 RGB565 screen to fit the game, sounds and map su
 
 The Original Xbox CI job runs the build from a fresh checkout, checks the SMW2 certificate title ID, and uploads the executable as a workflow artifact. Players can download the copy-ready ZIP from [Xbox releases](https://github.com/ZacharyLeahan/supermariowar-xbox/releases/latest).
 
+### Controller recovery test on original hardware
+
+1. In the lobby, compare the icons beneath the four portraits with the connected pads. Unplug a bot or empty slot's pad. Its icon should change to a dash while its player type stays the same.
+2. Set four humans, start a match and note their characters and scores. Hold Right on player 2 and unplug that pad. The match and timer should stop. Unplug player 4 while the recovery dialog is open.
+3. Reconnect player 4 first. Press and release A on that pad. Player 2 should still be listed and the match should remain paused. Reconnect player 2 while holding Start. Release it, then press Start again.
+4. Confirm both players still control their original characters, the scores are intact, and player 2 is stationary. The confirmation should neither jump nor open the pause menu. Repeat with one human and bots and verify that unplugging a bot's pad during play leaves the match running.
+
 ### Boss exit regression test
 
 In a staged test copy, save the following as `data/tours/00 Mode Check.txt`. Select Tour, choose 00 Mode Check, and play with one human and one bot.
