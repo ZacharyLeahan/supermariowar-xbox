@@ -482,7 +482,18 @@ void CGameConfig::ReadInputConfig() {
             SDL_JoystickID iDevice = DEVICE_KEYBOARD_ID;
 
             if (!isKeyboardGuid(savedDeviceGuids[iPlayer])) {
-                for (SDL_JoystickID deviceId : JoystickManager::instance().instanceIdsForGuid(savedDeviceGuids[iPlayer])) {
+                const auto matches = JoystickManager::instance().instanceIdsForGuid(savedDeviceGuids[iPlayer]);
+#ifdef XODK
+                // The save records a model GUID, not a port. Attachment order can
+                // change on every boot, even with all four pads left plugged in.
+                const bool sharedModel = matches.size() > 1 || std::ranges::count_if(savedDeviceGuids,
+                    [&](const SDL_GUID& guid) { return std::memcmp(&guid, &savedDeviceGuids[iPlayer], sizeof guid) == 0; }) > 1;
+#endif
+                for (SDL_JoystickID deviceId : matches) {
+#ifdef XODK
+                    if (sharedModel && SDL_GetJoystickPlayerIndexForID(deviceId) != iPlayer)
+                        continue;
+#endif
                     if (std::ranges::find(claimedDevices, deviceId) == claimedDevices.end()) {
                         claimedDevices.push_back(deviceId);
                         iDevice = deviceId;
