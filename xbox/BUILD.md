@@ -27,6 +27,22 @@ The Original Xbox CI job runs the build from a fresh checkout, checks the SMW2 c
 3. Reconnect player 4 first. Press and release A on that pad. Player 2 should still be listed and the match should remain paused. Reconnect player 2 while holding Start. Release it, then press Start again.
 4. Confirm both players still control their original characters, the scores are intact, and player 2 is stationary. The confirmation should neither jump nor open the pause menu. Repeat with one human and bots and verify that unplugging a bot's pad during play leaves the match running.
 
+5. In the same four-human match, time a three-second unplug on several pads. Include an analog trigger and a visibly bound direction. Detach P2–P4, then time a three-second unplug on P1. Capture the dialog with all four ports missing. Reattach and confirm each player individually. Check the timer, scores and character controls after the last confirmation.
+
+**Original Xbox results, December 11, 2026**
+
+With four identical controllers and existing settings, build `98c79fb2` identified an unplug of physical P2 as “P4: Connect port 2”. The corrected build used physical ports to resolve ambiguous saved controller identities. Tested commit `edf2378de68aac2789a79de02d0a3fcfcdfd7b9d`, XBE SHA-256 `1aefd9c0267bbc246ce2ea09d4d630a0a1e236fd1f1309aec79785b1b8c947d5`. The deployed XBE was read back and compared before launch.
+
+| Physical Xbox case | Game observation |
+| --- | --- |
+| P4 bot in lobby and in play | The fourth icon changed to a dash and back. Its Bot label persisted. A one-human match continued and a bot scored during the disconnect. |
+| P2 out with Right held, then P4 out | Both ports appeared under their correct player numbers. P4 reconnected and confirmed first. Only P2 remained in the dialog and the timer held at 897. |
+| P2 Start at reconnect | The dialog persisted through the attempted hold and release. A fresh Start resumed at 896, with four zero scores, P2 on the same platform and no visible jump or second pause. The KVM clears held input on reconnect, so the game receiving the original Start hold is unverified. |
+| Repeated three-second removals | P2 with RT and Left, P3 with A, and P4 with Left each prompted for the correct player and resumed after confirmation. P2 stayed in place after the movement cycle. RT alone had no independently verified effect. |
+| All pads out | The game listed all four ports at 873. P1 returned on its dongle timer. Confirming P1, P4 and P3 left only P2 missing. P2 confirmed and the clock resumed at 872 with the scores still 0–0–0–1. Individual directional inputs exercised Osmu, AntiGuy, Zero and Yoshi in their original slots. |
+
+For each removal above, the dongle reported `accepted: true` and `xboxConfigured: false`; every return reached `xboxConfigured: true`. Game observations came from the console's HDMI output. The run ended on the XBMC dashboard with all four pads attached and released.
+
 ### Boss exit regression test
 
 In a staged test copy, save the following as `data/tours/00 Mode Check.txt`. Select Tour, choose 00 Mode Check, and play with one human and one bot.
