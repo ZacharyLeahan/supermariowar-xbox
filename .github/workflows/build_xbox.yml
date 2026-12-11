@@ -14,7 +14,7 @@ jobs:
           sudo apt-get install -y clang-21 llvm-21 lld-21
       - name: Build Xbox executable
         run: bash xbox/build-current.sh
-      - name: Verify Xbox title ID
+      - name: Verify Xbox title ID and memory flag
         shell: python
         run: |
           import hashlib
@@ -23,6 +23,8 @@ jobs:
 
           xbe = Path("build-xbox/xbox/default.xbe").read_bytes()
           assert xbe[:4] == b"XBEH", "Missing XBE header"
+          init_flags, = struct.unpack_from("<I", xbe, 0x124)
+          assert not (init_flags & 4), "Release XBE has the 64 MiB cap enabled"
           base, = struct.unpack_from("<I", xbe, 0x104)
           certificate, = struct.unpack_from("<I", xbe, 0x118)
           offset = certificate - base

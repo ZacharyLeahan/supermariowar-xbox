@@ -14,6 +14,8 @@ python3 xbox/stage-current.py ../SuperMarioWar-Xbox
 
 Copy the assembled folder to your Xbox HDD and launch `default.xbe`. Use a fresh destination for each assembly. The game data stays in the local submodule and assembled folder. The code-only build finishes at `build-xbox/xbox/default.xbe`.
 
+The release XBE can use the extra RAM on upgraded consoles. For release testing, run that same XBE in 64 MiB xemu and on upgraded hardware. To exercise the 64 MiB cap on an upgraded Xbox, use a separate clean build directory with `bash xbox/build-current.sh XODK_MEMORY_128MB=no XODK_BUILD_DIR=build-xbox-64`.
+
 The Xbox target uses a 640×480 RGB565 screen to fit the game, sounds and map surfaces into retail console memory. It sets gamepad defaults before the upstream configuration reader loads saved bindings. A jumps and confirms, B cancels, and the D-pad navigates. LT + RT + Back + Black requests a console reboot. Settings use the title's save folder.
 
 The Original Xbox CI job runs the build from a fresh checkout, checks the SMW2 certificate title ID, and uploads the executable as a workflow artifact. Players can download the copy-ready ZIP from [Xbox releases](https://github.com/ZacharyLeahan/supermariowar-xbox/releases/latest).
